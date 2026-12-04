@@ -1,0 +1,14 @@
+# Local data pulls / scratch
+*.csv
+wanmon.csv
+*.log
+*.tmp
+
+# Local secrets / env (never commit router creds)
+.env
+.env.*
+*.local
+.local/
+
+# macOS
+.DS_Store

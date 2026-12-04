@@ -1,0 +1,19 @@
+#!/bin/sh /etc/rc.common
+# procd init script for the WAN bandwidth logger.
+# Install as /etc/init.d/wanmon, then: /etc/init.d/wanmon enable && /etc/init.d/wanmon start
+#
+# procd launches the daemon fully detached, respawns it if it ever dies, and
+# (via `enable`) starts it on boot. Do NOT try to background wanmon.sh with
+# setsid/nohup/cron+& over SSH — those get killed when the SSH channel closes.
+
+START=99
+USE_PROCD=1
+
+start_service() {
+    procd_open_instance
+    procd_set_param command /bin/sh /root/wanmon/wanmon.sh
+    procd_set_param respawn
+    procd_set_param stdout 0
+    procd_set_param stderr 0
+    procd_close_instance
+}

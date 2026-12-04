@@ -1,0 +1,33 @@
+#!/bin/sh /etc/rc.common
+# procd service for the live dashboard: two instances —
+#   writer = wandash.sh (emits www/live.json every 1s)
+#   httpd  = a dedicated uhttpd on :8088 serving /tmp/wandash/www
+# Separate from the router's admin page (:80) and from the wanmon hourly logger.
+# Install as /etc/init.d/wandash, then: /etc/init.d/wandash enable && start
+
+START=99
+USE_PROCD=1
+
+DASH_PORT=8088
+PAGE=/root/wanmon/www/index.html   # kept on flash, copied to memory at start
+WWW=/tmp/wandash/www
+UHTTPD=/usr/sbin/uhttpd
+
+start_service() {
+    mkdir -p "$WWW"
+    cp "$PAGE" "$WWW/index.html"
+
+    procd_open_instance writer
+    procd_set_param command /bin/sh /root/wanmon/wandash.sh
+    procd_set_param respawn
+    procd_set_param stdout 0
+    procd_set_param stderr 0
+    procd_close_instance
+
+    procd_open_instance httpd
+    procd_set_param command "$UHTTPD" -f -p "0.0.0.0:${DASH_PORT}" -h "$WWW" -I index.html
+    procd_set_param respawn
+    procd_set_param stdout 0
+    procd_set_param stderr 0
+    procd_close_instance
+}
